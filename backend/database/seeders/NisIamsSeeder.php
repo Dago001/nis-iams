@@ -422,7 +422,120 @@ class NisIamsSeeder extends Seeder
             );
         }
 
-        // 6. Least-Privilege Access Assignments (Standard Officer CSI Nwosu gets Passport Simulator + HR Simulator + EDMS, NOT IWIP Intelligence or MIDAS!)
+        // 5b. Connected NIS Web Applications (Controlled Launch + Live Health Check Ready)
+        $connectedAppsConfig = [
+            [
+                'slug' => 'nis-local-portal',
+                'name' => 'NIS Local Administrative Application',
+                'acronym' => 'LOCAL-APP',
+                'description' => 'Connected local NIS web application running on 127.0.0.1:8000 with controlled portal launch and live health check monitoring.',
+                'category_id' => $categoriesBySlug['other-administrative-services']->id,
+                'application_url' => 'http://127.0.0.1:8000/login',
+                'application_type' => 'web',
+                'hosting_environment' => 'on_premise_hq',
+                'integration_method' => 'external_controlled',
+                'auth_protocol' => 'none',
+                'api_base_url' => 'http://127.0.0.1:8000',
+                'assigned_user_groups' => ['HQ-ICT-Directorate', 'All-Authorised-Officers'],
+                'application_owner' => 'Directorate of ICT & Cybersecurity',
+                'technical_administrator' => 'NIS ICT Integration Engineering Team',
+                'support_contact' => 'ict-support@immigration.gov.ng',
+                'deployment_environment' => 'testing',
+                'operational_status' => 'not_monitored',
+                'sso_enabled' => false,
+                'is_simulator' => false,
+                'health_check_url' => 'http://127.0.0.1:8000/login',
+                'allowed_hosts' => ['127.0.0.1', 'localhost'],
+            ],
+            [
+                'slug' => 'nis-ppms-portal',
+                'name' => 'NIS PPMS Portal',
+                'acronym' => 'PPMS',
+                'description' => 'Nigeria Immigration Service PPMS web application (ppms.immigration.gov.ng) connected via controlled portal launch and health monitoring.',
+                'category_id' => $categoriesBySlug['personnel-administration']->id,
+                'application_url' => 'https://ppms.immigration.gov.ng/',
+                'application_type' => 'web',
+                'hosting_environment' => 'gov_cloud',
+                'integration_method' => 'external_controlled',
+                'auth_protocol' => 'none',
+                'api_base_url' => 'https://ppms.immigration.gov.ng',
+                'assigned_user_groups' => ['Human-Resources-Directorate', 'HQ-ICT-Directorate', 'All-Authorised-Officers'],
+                'application_owner' => 'Nigeria Immigration Service',
+                'technical_administrator' => 'NIS ICT Operations',
+                'support_contact' => 'ict-support@immigration.gov.ng',
+                'deployment_environment' => 'production',
+                'operational_status' => 'not_monitored',
+                'sso_enabled' => false,
+                'is_simulator' => false,
+                'health_check_url' => 'https://ppms.immigration.gov.ng/',
+                'allowed_hosts' => ['ppms.immigration.gov.ng'],
+            ],
+            [
+                'slug' => 'nis-niims-portal',
+                'name' => 'Nigeria Immigration Information Management System (NIIMS)',
+                'acronym' => 'NIIMS',
+                'description' => 'Nigeria Immigration Information Management System (niims.immigration.gov.ng) connected via controlled portal launch and live availability monitoring.',
+                'category_id' => $categoriesBySlug['identity-management']->id,
+                'application_url' => 'https://niims.immigration.gov.ng/',
+                'application_type' => 'web',
+                'hosting_environment' => 'gov_cloud',
+                'integration_method' => 'external_controlled',
+                'auth_protocol' => 'none',
+                'api_base_url' => 'https://niims.immigration.gov.ng',
+                'assigned_user_groups' => ['HQ-ICT-Directorate', 'Passport-Directorate', 'All-Authorised-Officers'],
+                'application_owner' => 'Nigeria Immigration Service',
+                'technical_administrator' => 'NIS Enterprise Systems Team',
+                'support_contact' => 'ict-support@immigration.gov.ng',
+                'deployment_environment' => 'production',
+                'operational_status' => 'not_monitored',
+                'sso_enabled' => false,
+                'is_simulator' => false,
+                'health_check_url' => 'https://niims.immigration.gov.ng/',
+                'allowed_hosts' => ['niims.immigration.gov.ng'],
+            ],
+        ];
+
+        $seededConnected = [];
+        foreach ($connectedAppsConfig as $cfg) {
+            $healthUrl = $cfg['health_check_url'];
+            $allowedHosts = $cfg['allowed_hosts'];
+            unset($cfg['health_check_url'], $cfg['allowed_hosts']);
+
+            $app = Application::query()->updateOrCreate(
+                ['slug' => $cfg['slug']],
+                array_merge($cfg, ['is_active' => true, 'registered_by' => $superAdmin->id])
+            );
+
+            ApplicationIntegration::query()->updateOrCreate(
+                ['application_id' => $app->id],
+                [
+                    'adapter_type' => 'legacy_adapter',
+                    'endpoint_url' => $cfg['application_url'],
+                    'health_check_url' => $healthUrl,
+                    'timeout_seconds' => 8,
+                    'retry_max_attempts' => 2,
+                    'retry_backoff_ms' => 300,
+                    'rate_limit_per_minute' => 120,
+                    'health_check_interval_seconds' => 60,
+                    'allowed_hosts' => $allowedHosts,
+                    'is_enabled' => true,
+                ]
+            );
+
+            $seededConnected[$cfg['slug']] = $app;
+        }
+
+        // 6. Least-Privilege Access Assignments (Standard Officer CSI Nwosu gets Passport Simulator + HR Simulator + EDMS + Connected Apps, NOT IWIP Intelligence or MIDAS!)
+        foreach ($seededConnected as $connectedApp) {
+            ApplicationPermission::query()->firstOrCreate([
+                'application_id' => $connectedApp->id,
+                'role_id' => $rolesBySlug['standard_officer']->id,
+                'directorate' => null,
+                'formation' => null,
+                'access_level' => 'launch',
+            ]);
+        }
+
         ApplicationPermission::query()->firstOrCreate([
             'application_id' => $passportSim->id,
             'role_id' => $rolesBySlug['standard_officer']->id,

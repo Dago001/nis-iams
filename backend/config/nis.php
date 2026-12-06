@@ -25,7 +25,7 @@ return [
     'security' => [
         'allowed_outbound_hosts' => array_filter(array_map(
             'trim',
-            explode(',', (string) env('NIS_ALLOWED_OUTBOUND_HOSTS', 'localhost,127.0.0.1,apisix,keycloak,host.docker.internal'))
+            explode(',', (string) env('NIS_ALLOWED_OUTBOUND_HOSTS', 'localhost,127.0.0.1,apisix,keycloak,host.docker.internal,*.immigration.gov.ng'))
         )),
         'block_private_ips' => filter_var(env('NIS_BLOCK_PRIVATE_IPS', true), FILTER_VALIDATE_BOOL),
         'max_login_attempts' => (int) env('NIS_MAX_LOGIN_ATTEMPTS', 5),
