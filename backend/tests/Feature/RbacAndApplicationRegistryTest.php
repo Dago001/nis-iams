@@ -28,7 +28,7 @@ beforeEach(function (): void {
 });
 
 it('enforces least-privilege application visibility and blocks unauthorized application launch', function (): void {
-    $officerToken = loginAs($this, 'NIS/2020/00412', 'NisOfficer@2026!Pass');
+    $officerToken = loginAs($this, '00412', 'NisOfficer@2026!Pass');
 
     $authorizedApp = Application::query()->where('acronym', 'PIAP-SIM')->firstOrFail();
     $restrictedApp = Application::query()->where('acronym', 'IWIP')->firstOrFail();
@@ -62,7 +62,7 @@ it('enforces least-privilege application visibility and blocks unauthorized appl
 });
 
 it('blocks standard officers from administrative endpoints and logs access denial', function (): void {
-    $officerToken = loginAs($this, 'NIS/2020/00412', 'NisOfficer@2026!Pass');
+    $officerToken = loginAs($this, '00412', 'NisOfficer@2026!Pass');
 
     $this->withHeader('Authorization', "Bearer {$officerToken}")
         ->getJson('/api/v1/admin/users')
@@ -80,7 +80,7 @@ it('blocks standard officers from administrative endpoints and logs access denia
 });
 
 it('allows super admin to register, update, and deactivate an application without faking operational or SSO status', function (): void {
-    $adminToken = loginAs($this, 'NIS/2018/00101', 'NisAdmin@2026!Secure');
+    $adminToken = loginAs($this, '00101', 'NisAdmin@2026!Secure');
     $category = ApplicationCategory::query()->firstOrFail();
 
     // Register external app claiming sso_enabled=true -> backend MUST override sso_enabled to false and status to integration_pending
@@ -121,11 +121,11 @@ it('allows super admin to register, update, and deactivate an application withou
 });
 
 it('prevents privilege escalation and revokes active sessions upon officer suspension', function (): void {
-    $sysAdminToken = loginAs($this, 'NIS/2019/00205', 'NisSysAdmin@2026!Sec');
-    $officerToken = loginAs($this, 'NIS/2020/00412', 'NisOfficer@2026!Pass');
+    $sysAdminToken = loginAs($this, '00205', 'NisSysAdmin@2026!Sec');
+    $officerToken = loginAs($this, '00412', 'NisOfficer@2026!Pass');
 
     $superAdminRole = Role::query()->where('slug', 'super_admin')->firstOrFail();
-    $officer = User::query()->where('service_number', 'NIS/2020/00412')->firstOrFail();
+    $officer = User::query()->where('service_number', '00412')->firstOrFail();
 
     // System Admin cannot escalate another user to Super Admin
     $this->withHeader('Authorization', "Bearer {$sysAdminToken}")
@@ -149,8 +149,8 @@ it('prevents privilege escalation and revokes active sessions upon officer suspe
 });
 
 it('filters sensitive notifications strictly by user permission', function (): void {
-    $officerToken = loginAs($this, 'NIS/2020/00412', 'NisOfficer@2026!Pass');
-    $auditorToken = loginAs($this, 'NIS/2021/00899', 'NisAuditor@2026!View');
+    $officerToken = loginAs($this, '00412', 'NisOfficer@2026!Pass');
+    $auditorToken = loginAs($this, '00899', 'NisAuditor@2026!View');
 
     $officerNotifs = $this->withHeader('Authorization', "Bearer {$officerToken}")
         ->getJson('/api/v1/notifications')

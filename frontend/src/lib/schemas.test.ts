@@ -2,24 +2,47 @@ import { describe, expect, it } from "vitest";
 import { createApplicationSchema, createOfficerSchema, loginSchema, mfaVerifySchema } from "./schemas";
 
 describe("NIS-IAMS Zod Validation Schemas", () => {
-  it("validates official NIS Service Number login input and rejects telephone/invalid strings", () => {
+  it("validates strictly 5-digit numeric Service No (0-9) and rejects letters, slashes, or wrong lengths", () => {
     expect(
       loginSchema.safeParse({
-        service_number: "NIS/2020/00412",
+        service_number: "00412",
         password: "NisOfficer@2026!Pass",
       }).success
     ).toBe(true);
 
+    // Letters / prefixes rejected
     expect(
       loginSchema.safeParse({
-        service_number: "+234 803 123 4567",
+        service_number: "NIS/2020/00412",
         password: "NisOfficer@2026!Pass",
       }).success
     ).toBe(false);
 
     expect(
       loginSchema.safeParse({
-        service_number: "NIS/2020/00412",
+        service_number: "AB123",
+        password: "NisOfficer@2026!Pass",
+      }).success
+    ).toBe(false);
+
+    // Too short or too long rejected
+    expect(
+      loginSchema.safeParse({
+        service_number: "0412",
+        password: "NisOfficer@2026!Pass",
+      }).success
+    ).toBe(false);
+
+    expect(
+      loginSchema.safeParse({
+        service_number: "004123",
+        password: "NisOfficer@2026!Pass",
+      }).success
+    ).toBe(false);
+
+    expect(
+      loginSchema.safeParse({
+        service_number: "00412",
         password: "short",
       }).success
     ).toBe(false);
@@ -51,9 +74,9 @@ describe("NIS-IAMS Zod Validation Schemas", () => {
     expect(valid.success).toBe(true);
   });
 
-  it("requires at least one RBAC role when provisioning an officer", () => {
+  it("requires 5-digit Service No and at least one RBAC role when provisioning an officer", () => {
     const missingRole = createOfficerSchema.safeParse({
-      service_number: "NIS/2026/00999",
+      service_number: "00999",
       first_name: "Tunde",
       last_name: "Adeyemi",
       email: "t.adeyemi@immigration.gov.ng",
@@ -63,5 +86,17 @@ describe("NIS-IAMS Zod Validation Schemas", () => {
       role_ids: [],
     });
     expect(missingRole.success).toBe(false);
+
+    const alphaSn = createOfficerSchema.safeParse({
+      service_number: "A0999",
+      first_name: "Tunde",
+      last_name: "Adeyemi",
+      email: "t.adeyemi@immigration.gov.ng",
+      directorate: "Operations",
+      formation: "Abuja Command",
+      rank: "SI",
+      role_ids: [1],
+    });
+    expect(alphaSn.success).toBe(false);
   });
 });

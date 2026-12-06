@@ -35,7 +35,7 @@ test.describe("NIS-IAMS End-to-End Officer & Security Workflows", () => {
     expect(loginAxe.violations, `Login a11y violations: ${JSON.stringify(loginAxe.violations)}`).toEqual([]);
 
     // Step 3-4: Authenticate Standard Officer (CSI Chukwuemeka Nwosu) against real Keycloak
-    await page.getByLabel("NIS Service Number").fill("NIS/2020/00412");
+    await page.getByLabel("Service No").fill("00412");
     await page.getByLabel("Password", { exact: true }).fill("NisOfficer@2026!Pass");
     await page.getByRole("button", { name: /^Sign In$/i }).click();
 
@@ -90,7 +90,7 @@ test.describe("NIS-IAMS End-to-End Officer & Security Workflows", () => {
     page,
   }) => {
     await page.goto("/login");
-    await page.getByLabel("NIS Service Number").fill("NIS/2018/00101");
+    await page.getByLabel("Service No").fill("00101");
     await page.getByLabel("Password", { exact: true }).fill("NisAdmin@2026!Secure");
     await page.getByRole("button", { name: /^Sign In$/i }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
@@ -125,14 +125,14 @@ test.describe("NIS-IAMS End-to-End Officer & Security Workflows", () => {
 
     // Redirected to Keycloak 26 login page
     await expect(page).toHaveURL(/localhost:8080\/realms\/nis-iams/);
-    await page.locator("#username").fill("NIS/2020/00412");
+    await page.locator("#username").fill("00412");
     await page.locator("#password").fill("NisOfficer@2026!Pass");
     await page.locator("#kc-login").click();
 
     // Returned to PIAP-SIM with verified OIDC identity claims!
     await expect(page).toHaveURL(/^http:\/\/localhost:4101\/$/);
     await expect(page.getByText(/OIDC SSO Verified via Keycloak/i)).toBeVisible();
-    await expect(page.getByText("NIS/2020/00412")).toBeVisible();
+    await expect(page.getByText("00412")).toBeVisible();
   });
 
   test("4. Responsive verification across all 9 required viewports (360px to 1920px) with zero horizontal overflow", async ({
@@ -140,7 +140,7 @@ test.describe("NIS-IAMS End-to-End Officer & Security Workflows", () => {
   }) => {
     // Log in once
     await page.goto("/login");
-    await page.getByLabel("NIS Service Number").fill("NIS/2018/00101");
+    await page.getByLabel("Service No").fill("00101");
     await page.getByLabel("Password", { exact: true }).fill("NisAdmin@2026!Secure");
     await page.getByRole("button", { name: /^Sign In$/i }).click();
     await expect(page).toHaveURL(/\/dashboard$/);

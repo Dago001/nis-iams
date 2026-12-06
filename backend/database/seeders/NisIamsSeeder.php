@@ -113,9 +113,9 @@ class NisIamsSeeder extends Seeder
             $rolesBySlug[$slug] = $role;
         }
 
-        // 3. Seed Officers aligned with Keycloak realm (Service Number as primary identifier)
+        // 3. Seed Officers aligned with Keycloak realm (5-digit numeric Service No as primary identifier)
         $superAdmin = User::query()->updateOrCreate(
-            ['service_number' => 'NIS/2018/00101'],
+            ['service_number' => '00101'],
             [
                 'first_name' => 'Adebayo',
                 'last_name' => 'Ogunleye',
@@ -133,7 +133,7 @@ class NisIamsSeeder extends Seeder
         $superAdmin->roles()->sync([$rolesBySlug['super_admin']->id, $rolesBySlug['standard_officer']->id]);
 
         $sysAdmin = User::query()->updateOrCreate(
-            ['service_number' => 'NIS/2019/00205'],
+            ['service_number' => '00205'],
             [
                 'first_name' => 'Amina',
                 'last_name' => 'Ibrahim',
@@ -151,7 +151,7 @@ class NisIamsSeeder extends Seeder
         $sysAdmin->roles()->sync([$rolesBySlug['system_admin']->id, $rolesBySlug['application_admin']->id, $rolesBySlug['standard_officer']->id]);
 
         $officer = User::query()->updateOrCreate(
-            ['service_number' => 'NIS/2020/00412'],
+            ['service_number' => '00412'],
             [
                 'first_name' => 'Chukwuemeka',
                 'last_name' => 'Nwosu',
@@ -169,7 +169,7 @@ class NisIamsSeeder extends Seeder
         $officer->roles()->sync([$rolesBySlug['standard_officer']->id]);
 
         $auditor = User::query()->updateOrCreate(
-            ['service_number' => 'NIS/2021/00899'],
+            ['service_number' => '00899'],
             [
                 'first_name' => 'Fatima',
                 'last_name' => 'Bello',
@@ -187,7 +187,7 @@ class NisIamsSeeder extends Seeder
         $auditor->roles()->sync([$rolesBySlug['read_only_auditor']->id, $rolesBySlug['standard_officer']->id]);
 
         $suspended = User::query()->updateOrCreate(
-            ['service_number' => 'NIS/2022/01104'],
+            ['service_number' => '01104'],
             [
                 'first_name' => 'Ibrahim',
                 'last_name' => 'Danladi',

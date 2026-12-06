@@ -37,23 +37,25 @@ class AuthController extends Controller
                 'authorization_endpoint' => $this->keycloak->publicRealmUrl().'/protocol/openid-connect/auth',
                 'end_session_endpoint' => $this->keycloak->publicRealmUrl().'/protocol/openid-connect/logout',
                 'pkce_required' => true,
-                'identifier_label' => 'NIS Service Number',
+                'identifier_label' => 'Service No',
             ],
         ]);
     }
 
     /**
-     * Authenticate officer using NIS Service Number + Password verified via Keycloak OIDC.
+     * Authenticate officer using 5-digit Service No + Password verified via Keycloak OIDC.
      * Supports TOTP MFA verification step and lockout protection against brute force.
      */
     public function login(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'service_number' => ['required', 'string', 'min:5', 'max:40', 'regex:/^[A-Za-z0-9\/_-]+$/'],
+            'service_number' => ['required', 'string', 'regex:/^\d{5}$/'],
             'password' => ['required', 'string', 'min:8', 'max:128'],
+        ], [
+            'service_number.regex' => 'Service No must be exactly 5 digits (0-9, no letters allowed).',
         ]);
 
-        $serviceNumber = strtoupper(trim($validated['service_number']));
+        $serviceNumber = trim($validated['service_number']);
         $throttleKey = 'nis_login:'.sha1($serviceNumber.'|'.$request->ip());
         $maxAttempts = (int) config('nis.security.max_login_attempts', 5);
         $lockoutSeconds = (int) config('nis.security.lockout_minutes', 15) * 60;
@@ -100,7 +102,7 @@ class AuthController extends Controller
             }
         }
 
-        // Never disclose whether a Service Number exists through public error messages!
+        // Never disclose whether a Service No exists through public error messages!
         if (! $user) {
             RateLimiter::hit($throttleKey, $lockoutSeconds);
             $this->audit->record(
@@ -114,7 +116,7 @@ class AuthController extends Controller
             return response()->json([
                 'error' => [
                     'code' => 'INVALID_CREDENTIALS',
-                    'message' => 'Invalid Service Number or password.',
+                    'message' => 'Invalid Service No or password.',
                 ],
             ], 401);
         }

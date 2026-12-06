@@ -17,7 +17,7 @@ it('rejects SSRF metadata URLs when configuring an application integration', fun
     ]);
 
     $login = $this->postJson('/api/v1/auth/login', [
-        'service_number' => 'NIS/2018/00101',
+        'service_number' => '00101',
         'password' => 'NisAdmin@2026!Secure',
     ])->assertOk();
     $token = collect($login->headers->getCookies())->firstWhere(fn ($c) => $c->getName() === 'nis_iams_session')->getValue();
@@ -40,7 +40,7 @@ it('never exposes encrypted integration secrets in API responses', function (): 
     ]);
 
     $login = $this->postJson('/api/v1/auth/login', [
-        'service_number' => 'NIS/2018/00101',
+        'service_number' => '00101',
         'password' => 'NisAdmin@2026!Secure',
     ])->assertOk();
     $token = collect($login->headers->getCookies())->firstWhere(fn ($c) => $c->getName() === 'nis_iams_session')->getValue();

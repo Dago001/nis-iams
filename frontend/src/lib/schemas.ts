@@ -4,9 +4,7 @@ export const loginSchema = z.object({
   service_number: z
     .string()
     .trim()
-    .min(5, "Enter your official NIS Service Number (e.g. NIS/2020/00412)")
-    .max(40, "Service Number must not exceed 40 characters")
-    .regex(/^[A-Za-z0-9/_-]+$/, "Use only letters, numbers, slashes, hyphens or underscores"),
+    .regex(/^\d{5}$/, "Service No must be exactly 5 digits (0–9, no letters allowed)"),
   password: z
     .string()
     .min(8, "Password must be at least 8 characters")
@@ -48,9 +46,7 @@ export const createOfficerSchema = z.object({
   service_number: z
     .string()
     .trim()
-    .min(5, "Service Number is required")
-    .max(40)
-    .regex(/^[A-Za-z0-9/_-]+$/, "Invalid Service Number characters"),
+    .regex(/^\d{5}$/, "Service No must be exactly 5 digits (0–9, no letters allowed)"),
   first_name: z.string().trim().min(2, "First name is required").max(100),
   last_name: z.string().trim().min(2, "Last name is required").max(100),
   email: z.string().trim().email("Enter a valid official email address"),

@@ -180,8 +180,22 @@ export default function AdminUsersPage() {
                 className="grid gap-4 sm:grid-cols-2"
               >
                 <div>
-                  <Label htmlFor="new_sn">NIS Service Number</Label>
-                  <Input id="new_sn" placeholder="NIS/2026/01500" className="mt-1 font-mono uppercase" {...createForm.register("service_number")} />
+                  <Label htmlFor="new_sn">Service No</Label>
+                  <Input
+                    id="new_sn"
+                    inputMode="numeric"
+                    pattern="[0-9]{5}"
+                    maxLength={5}
+                    placeholder="e.g. 01500"
+                    className="mt-1 font-mono tracking-widest"
+                    {...createForm.register("service_number", {
+                      onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                        const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 5);
+                        e.target.value = digitsOnly;
+                        createForm.setValue("service_number", digitsOnly, { shouldValidate: false });
+                      },
+                    })}
+                  />
                   {createForm.formState.errors.service_number && (
                     <p className="mt-1 text-xs text-red-700">{createForm.formState.errors.service_number.message}</p>
                   )}

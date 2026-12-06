@@ -7,10 +7,10 @@ const EXPECTED_TOKEN = process.env.API_TOKEN || 'nis-sim-hr-api-token-2026-verif
 let simulatedState = 'operational'; // operational | degraded | maintenance | unavailable
 
 const MOCK_OFFICERS = {
-  'NIS/2018/00101': { service_number: 'NIS/2018/00101', name: 'DCI Adebayo Ogunleye', directorate: 'ICT & Cybersecurity', formation: 'Service Headquarters, Abuja', status: 'active' },
-  'NIS/2019/00205': { service_number: 'NIS/2019/00205', name: 'ACI Amina Ibrahim', directorate: 'ICT & Cybersecurity', formation: 'Service Headquarters, Abuja', status: 'active' },
-  'NIS/2020/00412': { service_number: 'NIS/2020/00412', name: 'CSI Chukwuemeka Nwosu', directorate: 'Passport & Other Travel Documents', formation: 'Lagos State Command, Ikoyi', status: 'active' },
-  'NIS/2021/00899': { service_number: 'NIS/2021/00899', name: 'SI Fatima Bello', directorate: 'Internal Audit & Compliance', formation: 'Service Headquarters, Abuja', status: 'active' },
+  '00101': { service_number: '00101', name: 'DCI Adebayo Ogunleye', directorate: 'ICT & Cybersecurity', formation: 'Service Headquarters, Abuja', status: 'active' },
+  '00205': { service_number: '00205', name: 'ACI Amina Ibrahim', directorate: 'ICT & Cybersecurity', formation: 'Service Headquarters, Abuja', status: 'active' },
+  '00412': { service_number: '00412', name: 'CSI Chukwuemeka Nwosu', directorate: 'Passport & Other Travel Documents', formation: 'Lagos State Command, Ikoyi', status: 'active' },
+  '00899': { service_number: '00899', name: 'SI Fatima Bello', directorate: 'Internal Audit & Compliance', formation: 'Service Headquarters, Abuja', status: 'active' },
 };
 
 function sendJson(res, status, payload) {

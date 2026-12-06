@@ -63,7 +63,7 @@ class UserAdminController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'service_number' => ['required', 'string', 'min:5', 'max:40', 'regex:/^[A-Za-z0-9\/_-]+$/', 'unique:users,service_number'],
+            'service_number' => ['required', 'string', 'regex:/^\d{5}$/', 'unique:users,service_number'],
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:191', 'unique:users,email'],

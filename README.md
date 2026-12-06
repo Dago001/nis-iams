@@ -61,12 +61,12 @@ nis-iams/
 
 ### Development Test Officer Accounts (Keycloak `nis-iams` Realm — Non-Production Only)
 
-| Role | NIS Service Number | Dev Password |
+| Role | Service No (5 digits) | Dev Password |
 |---|---|---|
-| Super Administrator | `NIS/2018/00101` | `NisAdmin@2026!Secure` |
-| System & App Administrator | `NIS/2019/00205` | `NisSysAdmin@2026!Sec` |
-| Standard Officer (Passport Directorate) | `NIS/2020/00412` | `NisOfficer@2026!Pass` |
-| Read-Only Auditor | `NIS/2021/00899` | `NisAuditor@2026!View` |
+| Super Administrator | `00101` | `NisAdmin@2026!Secure` |
+| System & App Administrator | `00205` | `NisSysAdmin@2026!Sec` |
+| Standard Officer (Passport Directorate) | `00412` | `NisOfficer@2026!Pass` |
+| Read-Only Auditor | `00899` | `NisAuditor@2026!View` |
 
 ---
 

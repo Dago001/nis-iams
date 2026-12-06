@@ -103,7 +103,7 @@ export default function ProfilePage() {
           {user && (
             <dl className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <dt className="text-xs font-medium text-[#687A70]">NIS Service Number</dt>
+                <dt className="text-xs font-medium text-[#687A70]">Service No</dt>
                 <dd className="mt-1 font-mono text-sm font-bold text-[#123B27]">{user.service_number}</dd>
               </div>
               <div>

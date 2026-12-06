@@ -221,14 +221,14 @@
   ],
   "users": [
     {
-      "username": "NIS/2018/00101",
+      "username": "00101",
       "enabled": true,
       "emailVerified": true,
       "firstName": "Adebayo",
       "lastName": "Ogunleye",
       "email": "a.ogunleye@immigration.gov.ng",
       "attributes": {
-        "service_number": ["NIS/2018/00101"],
+        "service_number": ["00101"],
         "directorate": ["ICT & Cybersecurity"],
         "formation": ["Service Headquarters, Abuja"],
         "rank": ["Deputy Comptroller of Immigration (DCI)"]
@@ -244,14 +244,14 @@
       "groups": ["/HQ-ICT-Directorate"]
     },
     {
-      "username": "NIS/2019/00205",
+      "username": "00205",
       "enabled": true,
       "emailVerified": true,
       "firstName": "Amina",
       "lastName": "Ibrahim",
       "email": "a.ibrahim@immigration.gov.ng",
       "attributes": {
-        "service_number": ["NIS/2019/00205"],
+        "service_number": ["00205"],
         "directorate": ["ICT & Cybersecurity"],
         "formation": ["Service Headquarters, Abuja"],
         "rank": ["Assistant Comptroller of Immigration (ACI)"]
@@ -267,14 +267,14 @@
       "groups": ["/HQ-ICT-Directorate"]
     },
     {
-      "username": "NIS/2020/00412",
+      "username": "00412",
       "enabled": true,
       "emailVerified": true,
       "firstName": "Chukwuemeka",
       "lastName": "Nwosu",
       "email": "c.nwosu@immigration.gov.ng",
       "attributes": {
-        "service_number": ["NIS/2020/00412"],
+        "service_number": ["00412"],
         "directorate": ["Passport & Other Travel Documents"],
         "formation": ["Lagos State Command, Ikoyi"],
         "rank": ["Chief Superintendent of Immigration (CSI)"]
@@ -290,14 +290,14 @@
       "groups": ["/Passport-Directorate"]
     },
     {
-      "username": "NIS/2021/00899",
+      "username": "00899",
       "enabled": true,
       "emailVerified": true,
       "firstName": "Fatima",
       "lastName": "Bello",
       "email": "f.bello@immigration.gov.ng",
       "attributes": {
-        "service_number": ["NIS/2021/00899"],
+        "service_number": ["00899"],
         "directorate": ["Internal Audit & Compliance"],
         "formation": ["Service Headquarters, Abuja"],
         "rank": ["Superintendent of Immigration (SI)"]

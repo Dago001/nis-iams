@@ -14,15 +14,32 @@ beforeEach(function (): void {
     $this->seed(NisIamsSeeder::class);
 });
 
-it('authenticates an officer with Service Number and sets HttpOnly session cookie', function (): void {
-    $response = $this->postJson('/api/v1/auth/login', [
+it('rejects Service No containing letters or invalid length with HTTP 422', function (): void {
+    $this->postJson('/api/v1/auth/login', [
+        'service_number' => 'AB123',
+        'password' => 'NisOfficer@2026!Pass',
+    ])->assertStatus(422)->assertJsonPath('error.code', 'VALIDATION_ERROR');
+
+    $this->postJson('/api/v1/auth/login', [
         'service_number' => 'NIS/2020/00412',
+        'password' => 'NisOfficer@2026!Pass',
+    ])->assertStatus(422);
+
+    $this->postJson('/api/v1/auth/login', [
+        'service_number' => '0412',
+        'password' => 'NisOfficer@2026!Pass',
+    ])->assertStatus(422);
+});
+
+it('authenticates an officer with 5-digit Service No and sets HttpOnly session cookie', function (): void {
+    $response = $this->postJson('/api/v1/auth/login', [
+        'service_number' => '00412',
         'password' => 'NisOfficer@2026!Pass',
     ]);
 
     $response->assertOk()
         ->assertJsonPath('data.mfa_required', false)
-        ->assertJsonPath('data.user.service_number', 'NIS/2020/00412')
+        ->assertJsonPath('data.user.service_number', '00412')
         ->assertJsonPath('data.user.is_admin', false)
         ->assertCookie('nis_iams_session');
 
@@ -33,29 +50,29 @@ it('authenticates an officer with Service Number and sets HttpOnly session cooki
     expect(AuditLog::query()->where('action', 'auth.login.success')->exists())->toBeTrue();
 });
 
-it('does not disclose Service Number existence on invalid login and enforces lockout', function (): void {
+it('does not disclose Service No existence on invalid login and enforces lockout', function (): void {
     $resUnknown = $this->postJson('/api/v1/auth/login', [
-        'service_number' => 'NIS/9999/99999',
+        'service_number' => '99999',
         'password' => 'WrongPassword123!',
     ]);
     $resWrongPass = $this->postJson('/api/v1/auth/login', [
-        'service_number' => 'NIS/2020/00412',
+        'service_number' => '00412',
         'password' => 'WrongPassword123!',
     ]);
 
-    $resUnknown->assertStatus(401)->assertJsonPath('error.message', 'Invalid Service Number or password.');
-    $resWrongPass->assertStatus(401)->assertJsonPath('error.message', 'Invalid Service Number or password.');
+    $resUnknown->assertStatus(401)->assertJsonPath('error.message', 'Invalid Service No or password.');
+    $resWrongPass->assertStatus(401)->assertJsonPath('error.message', 'Invalid Service No or password.');
 
-    // Trigger lockout after 5 failed attempts on same Service Number
+    // Trigger lockout after 5 failed attempts on same Service No
     for ($i = 0; $i < 4; $i++) {
         $this->postJson('/api/v1/auth/login', [
-            'service_number' => 'NIS/2020/00412',
+            'service_number' => '00412',
             'password' => 'WrongPassword123!',
         ]);
     }
 
     $locked = $this->postJson('/api/v1/auth/login', [
-        'service_number' => 'NIS/2020/00412',
+        'service_number' => '00412',
         'password' => 'NisOfficer@2026!Pass',
     ]);
 
@@ -63,18 +80,18 @@ it('does not disclose Service Number existence on invalid login and enforces loc
 });
 
 it('blocks suspended officer accounts from signing in', function (): void {
-    $suspended = User::query()->where('service_number', 'NIS/2022/01104')->firstOrFail();
+    $suspended = User::query()->where('service_number', '01104')->firstOrFail();
     $suspended->update(['password' => 'SuspendedPass@2026!']);
 
     $this->postJson('/api/v1/auth/login', [
-        'service_number' => 'NIS/2022/01104',
+        'service_number' => '01104',
         'password' => 'SuspendedPass@2026!',
     ])->assertStatus(403)->assertJsonPath('error.code', 'ACCOUNT_INACTIVE');
 });
 
 it('enforces full TOTP MFA enrollment and MFA verification login flow', function (): void {
     $login = $this->postJson('/api/v1/auth/login', [
-        'service_number' => 'NIS/2020/00412',
+        'service_number' => '00412',
         'password' => 'NisOfficer@2026!Pass',
     ])->assertOk();
 
@@ -97,7 +114,7 @@ it('enforces full TOTP MFA enrollment and MFA verification login flow', function
 
     // Subsequent login must now require MFA challenge
     $mfaLogin = $this->postJson('/api/v1/auth/login', [
-        'service_number' => 'NIS/2020/00412',
+        'service_number' => '00412',
         'password' => 'NisOfficer@2026!Pass',
     ])->assertOk()
         ->assertJsonPath('data.mfa_required', true);
@@ -121,7 +138,7 @@ it('enforces full TOTP MFA enrollment and MFA verification login flow', function
 
 it('revokes session on logout and denies further access with terminated token', function (): void {
     $login = $this->postJson('/api/v1/auth/login', [
-        'service_number' => 'NIS/2020/00412',
+        'service_number' => '00412',
         'password' => 'NisOfficer@2026!Pass',
     ])->assertOk();
 
