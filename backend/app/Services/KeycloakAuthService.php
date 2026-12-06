@@ -73,18 +73,28 @@ class KeycloakAuthService
         return (array) $response->json();
     }
 
+    private bool $lastAuthTransportFailed = false;
+
+    public function wasLastAuthTransportFailure(): bool
+    {
+        return $this->lastAuthTransportFailed;
+    }
+
     /**
-     * Authenticate an officer directly via Keycloak OIDC token endpoint using NIS Service Number + Password.
+     * Authenticate an officer directly via Keycloak OIDC token endpoint using NIS Service No + Password.
      * Password is verified by Keycloak and never stored in NIS-IAMS.
      *
      * @return array<string, mixed>|null
      */
     public function authenticateWithServiceNumber(string $serviceNumber, string $password): ?array
     {
+        $this->lastAuthTransportFailed = false;
+        $tokenEndpoint = $this->realmUrl().'/protocol/openid-connect/token';
+
         try {
             $response = Http::asForm()
                 ->timeout(8)
-                ->post($this->realmUrl().'/protocol/openid-connect/token', [
+                ->post($tokenEndpoint, [
                     'grant_type' => 'password',
                     'client_id' => config('nis.keycloak.client_id'),
                     'username' => $serviceNumber,
@@ -92,13 +102,25 @@ class KeycloakAuthService
                     'scope' => 'openid profile email',
                 ]);
 
+            if ($response->serverError() || $response->status() === 404) {
+                $this->lastAuthTransportFailed = true;
+                Log::warning('Keycloak token endpoint returned unexpected status during authentication', [
+                    'endpoint' => $tokenEndpoint,
+                    'status' => $response->status(),
+                ]);
+
+                return null;
+            }
+
             if (! $response->successful()) {
                 return null;
             }
 
             return (array) $response->json();
         } catch (Throwable $e) {
+            $this->lastAuthTransportFailed = true;
             Log::warning('Keycloak token endpoint unreachable during authentication', [
+                'endpoint' => $tokenEndpoint,
                 'error' => $e->getMessage(),
             ]);
 
@@ -109,16 +131,22 @@ class KeycloakAuthService
     /**
      * Verify a Keycloak RS256 JWT (access or ID token) against Keycloak's JWKS keys,
      * validating signature, issuer, expiry, and optional nonce.
+     * Automatically refreshes cached JWKS once if Keycloak rotated signing keys.
      *
      * @return array<string, mixed>
      */
     public function verifyJwt(string $jwt, ?string $expectedNonce = null): array
     {
-        $jwks = $this->fetchJwks();
-        $keys = JWK::parseKeySet($jwks);
-
         JWT::$leeway = 15;
-        $decoded = (array) JWT::decode($jwt, $keys);
+
+        try {
+            $keys = JWK::parseKeySet($this->fetchJwks(false));
+            $decoded = (array) JWT::decode($jwt, $keys);
+        } catch (Throwable) {
+            // Signing keys may have rotated (or Keycloak realm was re-imported); refresh JWKS once and retry.
+            $keys = JWK::parseKeySet($this->fetchJwks(true));
+            $decoded = (array) JWT::decode($jwt, $keys);
+        }
 
         $validIssuers = [
             $this->realmUrl(),
@@ -224,10 +252,14 @@ class KeycloakAuthService
      *
      * @return array<string, mixed>
      */
-    private function fetchJwks(): array
+    private function fetchJwks(bool $forceRefresh = false): array
     {
         $cacheKey = 'nis_iams_keycloak_jwks_'.md5($this->realmUrl());
         $ttl = (int) config('nis.keycloak.jwks_cache_ttl', 3600);
+
+        if ($forceRefresh) {
+            Cache::forget($cacheKey);
+        }
 
         return Cache::remember($cacheKey, $ttl, function (): array {
             $response = Http::timeout(8)->get($this->realmUrl().'/protocol/openid-connect/certs');

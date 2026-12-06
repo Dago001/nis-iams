@@ -1,7 +1,5 @@
 import type { NextConfig } from "next";
 
-const apiGatewayTarget = process.env.API_GATEWAY_INTERNAL_URL || "http://127.0.0.1:9080";
-
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
@@ -13,14 +11,6 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
-  },
-  async rewrites() {
-    return [
-      {
-        source: "/api/v1/:path*",
-        destination: `${apiGatewayTarget}/api/v1/:path*`,
-      },
-    ];
   },
   async headers() {
     const securityHeaders = [

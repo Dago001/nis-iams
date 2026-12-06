@@ -45,10 +45,16 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   if (!response.ok) {
     const errObj = (json?.error as Record<string, unknown> | undefined) || {};
+    const fallbackMessage =
+      typeof json?.message === "string" && json.message.trim() !== ""
+        ? json.message
+        : typeof json?.error_msg === "string" && json.error_msg.trim() !== ""
+          ? json.error_msg
+          : `Request failed (${response.status})`;
     throw new ApiError(
       response.status,
       typeof errObj.code === "string" ? errObj.code : "API_ERROR",
-      typeof errObj.message === "string" ? errObj.message : `Request failed (${response.status})`,
+      typeof errObj.message === "string" ? errObj.message : fallbackMessage,
       errObj.fields as Record<string, string[]> | undefined
     );
   }

@@ -102,6 +102,16 @@ class AuthController extends Controller
             }
         }
 
+        // If Keycloak itself is unreachable or misconfigured, report 503 without triggering brute-force lockout
+        if (! $user && ! app()->environment('testing') && $this->keycloak->wasLastAuthTransportFailure()) {
+            return response()->json([
+                'error' => [
+                    'code' => 'IDENTITY_PROVIDER_UNAVAILABLE',
+                    'message' => 'Authentication service (Keycloak) is unreachable or still starting up. Verify KEYCLOAK_BASE_URL and ensure Keycloak is running, then retry.',
+                ],
+            ], 503);
+        }
+
         // Never disclose whether a Service No exists through public error messages!
         if (! $user) {
             RateLimiter::hit($throttleKey, $lockoutSeconds);
