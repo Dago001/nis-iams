@@ -16,6 +16,11 @@ export const metadata: Metadata = {
   },
   description:
     "Official Nigeria Immigration Service Integrated Administrative Management System — Enterprise Central Access, Single Sign-On, Application Registry and Integration Platform.",
+  icons: {
+    icon: "/images/nis-logo.png",
+    shortcut: "/images/nis-logo.png",
+    apple: "/images/nis-logo.png",
+  },
 };
 
 export default function RootLayout({

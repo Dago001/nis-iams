@@ -28,7 +28,11 @@ export function ApplicationCard({
       <div className="min-w-0">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3.5">
-            <AppLogoBadge acronym={application.acronym} iconName={application.category?.icon} />
+            <AppLogoBadge
+              acronym={application.acronym}
+              iconName={application.category?.icon}
+              logoUrl={application.logo_url}
+            />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-xs font-semibold uppercase tracking-wide text-[#207027]">

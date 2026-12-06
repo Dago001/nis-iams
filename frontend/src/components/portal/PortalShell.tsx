@@ -202,7 +202,7 @@ export function PortalShell({
       >
         <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
           <Link href="/dashboard" className="flex min-w-0 items-center gap-3">
-            <NisEmblem className="h-9 w-9 shrink-0" />
+            <NisEmblem variant="onDark" className="h-9 w-9 shrink-0" />
             {!collapsed && (
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold tracking-tight text-white">NIS-IAMS</p>
@@ -254,7 +254,7 @@ export function PortalShell({
           <aside className="relative z-10 flex w-[280px] max-w-[85vw] flex-col bg-[#123B27] text-white shadow-2xl">
             <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
               <div className="flex items-center gap-3">
-                <NisEmblem className="h-9 w-9" />
+                <NisEmblem variant="onDark" className="h-9 w-9" />
                 <div>
                   <p className="text-sm font-bold text-white">NIS-IAMS</p>
                   <p className="text-[11px] text-emerald-200/80">Nigeria Immigration Service</p>

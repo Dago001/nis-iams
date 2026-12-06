@@ -1,12 +1,11 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AnimatePresence, motion } from "motion/react";
 import { AlertCircle, Eye, EyeOff, Lock } from "lucide-react";
+import { AuthHeroPanel } from "@/components/auth/AuthHeroPanel";
 import { NisEmblem } from "@/components/brand/NisEmblem";
 import { useAuth } from "@/components/providers/AppProviders";
 import { Button, Input, Label } from "@/components/ui/primitives";
@@ -18,19 +17,6 @@ import {
   type MfaVerifyFormValues,
 } from "@/lib/schemas";
 import type { OfficerUser, SessionInfo } from "@/types/nis";
-
-const HERO_BACKGROUNDS = [
-  {
-    src: "/images/nis-hq-atrium.jpg",
-    alt: "Nigeria Immigration Service institutional headquarters atrium at twilight",
-    caption: "Service Headquarters, Sauka — Abuja",
-  },
-  {
-    src: "/images/nis-border-gateway.jpg",
-    alt: "Modern Nigerian international border control gateway concourse",
-    caption: "National Border Management & Identity Infrastructure",
-  },
-];
 
 interface LoginResponse {
   data: {
@@ -45,7 +31,6 @@ interface LoginResponse {
 export default function LoginPage() {
   const { user, setAuthData, notify } = useAuth();
   const router = useRouter();
-  const [bgIndex, setBgIndex] = React.useState(0);
   const [showPassword, setShowPassword] = React.useState(false);
   const [authError, setAuthError] = React.useState<string | null>(null);
   const [mfaChallengeToken, setMfaChallengeToken] = React.useState<string | null>(null);
@@ -55,13 +40,6 @@ export default function LoginPage() {
       router.replace("/dashboard");
     }
   }, [user, router]);
-
-  React.useEffect(() => {
-    const timer = window.setInterval(() => {
-      setBgIndex((prev) => (prev + 1) % HERO_BACKGROUNDS.length);
-    }, 10000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -140,76 +118,13 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F7F9F7] lg:flex-row">
-      {/* Left Institutional Visual Panel */}
-      <section className="relative hidden overflow-hidden bg-[#123B27] lg:flex lg:w-[54%] lg:flex-col lg:justify-between lg:p-12">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={HERO_BACKGROUNDS[bgIndex].src}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.1, ease: "easeInOut" }}
-            className="absolute inset-0"
-          >
-            <Image
-              src={HERO_BACKGROUNDS[bgIndex].src}
-              alt={HERO_BACKGROUNDS[bgIndex].alt}
-              fill
-              priority
-              sizes="54vw"
-              className="object-cover"
-            />
-          </motion.div>
-        </AnimatePresence>
-
-        {/* Dignified Deep Forest Green Overlay for High Text Contrast */}
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-[#0D2C1D]/95 via-[#123B27]/80 to-[#123B27]/70"
-          aria-hidden="true"
-        />
-
-        <div className="relative z-10 flex items-center gap-4">
-          <NisEmblem className="h-14 w-14 shrink-0" />
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-200">
-              Federal Republic of Nigeria
-            </p>
-            <p className="text-lg font-bold tracking-tight text-white">
-              Nigeria Immigration Service
-            </p>
-          </div>
-        </div>
-
-        <div className="relative z-10 max-w-xl">
-          <h1 className="text-4xl font-bold leading-tight tracking-tight text-white">
-            Integrated Administrative Management System
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-emerald-50/90">
-            Unified, role-governed access to authorised Nigeria Immigration Service operational,
-            administrative and intelligence applications.
-          </p>
-        </div>
-
-        <div className="relative z-10 flex items-center justify-between text-xs text-emerald-100/75">
-          <span>{HERO_BACKGROUNDS[bgIndex].caption}</span>
-          <div className="flex items-center gap-2" aria-hidden="true">
-            {HERO_BACKGROUNDS.map((bg, idx) => (
-              <span
-                key={bg.src}
-                className={`h-1.5 rounded-full transition-all ${
-                  idx === bgIndex ? "w-6 bg-white" : "w-1.5 bg-white/40"
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
+      <AuthHeroPanel />
 
       {/* Right Authentication Form Panel */}
       <main className="flex flex-1 flex-col justify-between px-5 py-8 sm:px-10 lg:px-14">
         {/* Mobile/Tablet Institutional Header */}
         <div className="flex items-center gap-3 lg:hidden">
-          <NisEmblem className="h-11 w-11 shrink-0" />
+          <NisEmblem className="h-12 w-12" />
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#207027]">
               Nigeria Immigration Service
@@ -221,11 +136,18 @@ export default function LoginPage() {
         <div className="mx-auto my-auto w-full max-w-md py-8">
           <div className="rounded-2xl border border-[#DCE4DD] bg-white p-6 shadow-[0_6px_24px_rgba(18,59,39,0.06)] sm:p-8">
             <div className="mb-6">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#207027]">
-                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Authorised Officer Sign-In</span>
+              <div className="mb-4 flex items-center gap-3">
+                <NisEmblem className="h-11 w-11" />
+                <div>
+                  <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#207027]">
+                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Authorised Officer Sign-In</span>
+                  </div>
+                  <p className="text-xs text-[#53665A]">Nigeria Immigration Service</p>
+                </div>
               </div>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#123B27]">
+
+              <h2 className="text-2xl font-bold tracking-tight text-[#123B27]">
                 {mfaChallengeToken ? "Multi-Factor Verification" : "Sign in to NIS-IAMS"}
               </h2>
               <p className="mt-1.5 text-sm text-[#4A5D52]">
