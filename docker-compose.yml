@@ -122,6 +122,8 @@ services:
     image: apache/apisix:3.11.0-debian
     container_name: nis-iams-apisix
     restart: unless-stopped
+    environment:
+      BACKEND_UPSTREAM_PORT: ${BACKEND_UPSTREAM_PORT:-8000}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:

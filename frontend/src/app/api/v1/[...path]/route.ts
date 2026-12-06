@@ -51,6 +51,8 @@ function resolveUpstreamCandidates(): string[] {
     "http://127.0.0.1:9085",
     "http://127.0.0.1:9080",
     configuredBackend,
+    "http://127.0.0.1:8005",
+    "http://127.0.0.1:8000",
   ].filter(Boolean);
 
   return Array.from(new Set(rawCandidates));
@@ -60,8 +62,6 @@ function isForeignOrDeadGatewayResponse(
   response: Response,
   bodyBytes: ArrayBuffer
 ): boolean {
-  const isNisGateway = response.headers.get("x-gateway") === "NIS-IAMS-APISIX";
-
   // If APISIX returned a gateway outage (e.g. host.docker.internal unreachable on Windows),
   // allow dev fallback to direct local Laravel backend.
   if (response.status === 502 || response.status === 503 || response.status === 504) {
@@ -72,8 +72,8 @@ function isForeignOrDeadGatewayResponse(
     return false;
   }
 
-  // If a foreign server is occupying port 9080 (or APISIX failed to load routes),
-  // its 404 will not be a structured NIS-IAMS Laravel error.
+  // If a foreign server (or another Laravel project on port 8000) returned 404,
+  // it will NOT have the NIS-IAMS structured { error: { code, message } } envelope.
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.includes("application/json")) {
     return true;
@@ -85,8 +85,7 @@ function isForeignOrDeadGatewayResponse(
     if (typeof parsed.error_msg === "string" && parsed.error_msg.includes("404")) {
       return true;
     }
-    // Genuine NIS-IAMS Laravel 404s include structured { error: { code, message } }
-    if (isNisGateway || (parsed.error && typeof parsed.error === "object")) {
+    if (parsed.error && typeof parsed.error === "object") {
       return false;
     }
     return true;
