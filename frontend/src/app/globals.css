@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-nis-green: #207027;
+  --color-nis-green-hover: #195b1f;
+  --color-nis-forest: #123B27;
+  --color-nis-forest-deep: #0D2C1D;
+  --color-nis-bg: #F7F9F7;
+  --color-nis-surface: #FFFFFF;
+  --color-nis-border: #DCE4DD;
+  --color-nis-muted: #53665A;
+  --color-nis-ink: #10241A;
+  --color-nis-gold: #B68D2C;
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --background: #F7F9F7;
+  --foreground: #10241A;
+  --card: #FFFFFF;
+  --card-foreground: #10241A;
+  --primary: #207027;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EBF2EC;
+  --secondary-foreground: #123B27;
+  --muted: #EFF4F0;
+  --muted-foreground: #4A5D52;
+  --border: #DCE4DD;
+  --ring: #207027;
+  --radius: 0.625rem;
+}
+
+html,
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* WCAG 2.2 AA Accessible Focus Indicators */
+*:focus-visible {
+  outline: 2px solid #207027;
+  outline-offset: 2px;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Environment & Secrets
+.env
+.env.local
+.env.production
+backend/.env
+frontend/.env.local
+frontend/.env.production
+*.key
+*.pem
+*.crt
+
+# Build & Runtime Artifacts
+frontend/.next/
+frontend/out/
+frontend/playwright-report/
+frontend/test-results/
+backend/storage/logs/*.log
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/database/database.sqlite
+
+# Backups & OS Files
+backups/
+*.sql.gz.enc
+*.sha256
+.DS_Store
+Thumbs.db

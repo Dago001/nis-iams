@@ -1,0 +1,111 @@
+routes:
+  - id: nis-iams-api-v1
+    name: nis-iams-backend-api
+    uri: /api/v1/*
+    methods:
+      - GET
+      - HEAD
+      - POST
+      - PUT
+      - PATCH
+      - DELETE
+      - OPTIONS
+    upstream_id: nis-iams-backend
+    plugins:
+      request-id:
+        header_name: X-Request-Id
+        include_in_response: true
+      limit-count:
+        count: 300
+        time_window: 60
+        rejected_code: 429
+        rejected_msg: '{"error":{"code":"RATE_LIMIT_EXCEEDED","message":"Too many requests. Please try again shortly."}}'
+        key_type: var
+        key: remote_addr
+      cors:
+        allow_origins: "http://localhost:3000,http://127.0.0.1:3000"
+        allow_methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
+        allow_headers: "Authorization,Content-Type,Accept,X-Requested-With,X-Request-Id,X-XSRF-TOKEN,X-Reauth-Token"
+        expose_headers: "X-Request-Id,X-RateLimit-Remaining"
+        allow_credential: true
+        max_age: 3600
+      response-rewrite:
+        headers:
+          set:
+            X-Content-Type-Options: nosniff
+            X-Frame-Options: DENY
+            Referrer-Policy: strict-origin-when-cross-origin
+            Permissions-Policy: "camera=(), microphone=(), geolocation=()"
+            X-Gateway: "NIS-IAMS-APISIX"
+      prometheus:
+        prefer_name: true
+
+  - id: nis-iams-auth-rate-limited
+    name: nis-iams-auth-strict-limit
+    uris:
+      - /api/v1/auth/login
+      - /api/v1/auth/mfa/verify
+    priority: 10
+    methods:
+      - POST
+      - OPTIONS
+    upstream_id: nis-iams-backend
+    plugins:
+      request-id:
+        header_name: X-Request-Id
+        include_in_response: true
+      limit-count:
+        count: 30
+        time_window: 60
+        rejected_code: 429
+        rejected_msg: '{"error":{"code":"AUTH_RATE_LIMITED","message":"Authentication rate limit exceeded. Please wait before retrying."}}'
+        key_type: var
+        key: remote_addr
+      cors:
+        allow_origins: "http://localhost:3000,http://127.0.0.1:3000"
+        allow_methods: "GET,POST,OPTIONS"
+        allow_headers: "Authorization,Content-Type,Accept,X-Requested-With,X-Request-Id,X-XSRF-TOKEN"
+        allow_credential: true
+        max_age: 3600
+      response-rewrite:
+        headers:
+          set:
+            X-Content-Type-Options: nosniff
+            X-Frame-Options: DENY
+            Cache-Control: "no-store, no-cache, must-revalidate"
+            X-Gateway: "NIS-IAMS-APISIX"
+      prometheus:
+        prefer_name: true
+
+  - id: nis-iams-health
+    name: nis-iams-gateway-health
+    uri: /gateway/health
+    methods:
+      - GET
+    plugins:
+      mocking:
+        response_status: 200
+        content_type: "application/json"
+        response_example: '{"status":"operational","gateway":"apache-apisix","service":"nis-iams-api-gateway"}'
+
+upstreams:
+  - id: nis-iams-backend
+    name: nis-iams-laravel-upstream
+    type: roundrobin
+    nodes:
+      "host.docker.internal:8000": 1
+    timeout:
+      connect: 5
+      send: 15
+      read: 30
+    checks:
+      active:
+        type: http
+        http_path: /api/v1/health
+        healthy:
+          interval: 15
+          successes: 2
+        unhealthy:
+          interval: 10
+          http_failures: 3
+#END

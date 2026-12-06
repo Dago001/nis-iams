@@ -1,0 +1,316 @@
+{
+  "id": "nis-iams",
+  "realm": "nis-iams",
+  "displayName": "Nigeria Immigration Service — NIS-IAMS",
+  "displayNameHtml": "<strong>Nigeria Immigration Service</strong> — NIS-IAMS Central Identity",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "waitIncrementSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1000,
+  "maxDeltaTimeSeconds": 43200,
+  "failureFactor": 5,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 28800,
+  "accessTokenLifespan": 300,
+  "accessTokenLifespanForImplicitFlow": 300,
+  "refreshTokenMaxReuse": 0,
+  "revokeRefreshToken": true,
+  "passwordPolicy": "length(12) and digits(1) and lowerCase(1) and upperCase(1) and specialChars(1) and notUsername",
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA256",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "otpPolicyLookAheadWindow": 1,
+  "eventsEnabled": true,
+  "eventsExpiration": 2592000,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true,
+  "roles": {
+    "realm": [
+      { "name": "super_admin", "description": "NIS-IAMS Super Administrator with full institutional governance" },
+      { "name": "system_admin", "description": "System Administrator managing infrastructure, users and settings" },
+      { "name": "application_admin", "description": "Application Administrator managing registry and integrations" },
+      { "name": "security_admin", "description": "Security Administrator managing MFA, sessions, audit and policies" },
+      { "name": "directorate_admin", "description": "Directorate Administrator managing access within assigned directorate" },
+      { "name": "formation_admin", "description": "Formation Administrator managing officers within assigned formation" },
+      { "name": "standard_officer", "description": "Authorised NIS Officer with assigned application access" },
+      { "name": "read_only_auditor", "description": "Read-Only Auditor for compliance and audit log review" }
+    ]
+  },
+  "groups": [
+    { "name": "HQ-ICT-Directorate", "path": "/HQ-ICT-Directorate" },
+    { "name": "Passport-Directorate", "path": "/Passport-Directorate" },
+    { "name": "Border-Management-Directorate", "path": "/Border-Management-Directorate" },
+    { "name": "Visa-Residency-Directorate", "path": "/Visa-Residency-Directorate" },
+    { "name": "Human-Resources-Directorate", "path": "/Human-Resources-Directorate" },
+    { "name": "Internal-Audit-Compliance", "path": "/Internal-Audit-Compliance" }
+  ],
+  "clients": [
+    {
+      "clientId": "nis-iams-portal",
+      "name": "NIS-IAMS Central Portal",
+      "description": "Primary Next.js Officer & Administration Portal (Authorization Code + PKCE)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "rootUrl": "http://localhost:3000",
+      "baseUrl": "http://localhost:3000",
+      "redirectUris": [
+        "http://localhost:3000/*",
+        "http://127.0.0.1:3000/*",
+        "http://localhost:9080/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:9080"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*##http://127.0.0.1:3000/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "service-number-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "service_number",
+            "claim.name": "service_number",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "directorate-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "directorate",
+            "claim.name": "directorate",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "formation-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "formation",
+            "claim.name": "formation",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "rank-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "rank",
+            "claim.name": "rank",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "realm-roles-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "multivalued": "true",
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "nis-iams-backend",
+      "name": "NIS-IAMS Backend Service",
+      "description": "Confidential Laravel API service client for token validation and Keycloak administration",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "nis-iams-dev-backend-secret-change-in-prod",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": true
+    },
+    {
+      "clientId": "nis-passport-sim",
+      "name": "NIS Passport Issuance Portal (Simulator)",
+      "description": "Integration Simulator for verifying genuine OIDC SSO federation",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "http://localhost:4101",
+      "baseUrl": "http://localhost:4101",
+      "redirectUris": [
+        "http://localhost:4101/*",
+        "http://127.0.0.1:4101/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4101",
+        "http://127.0.0.1:4101"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4101/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "service-number-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "service_number",
+            "claim.name": "service_number",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "realm-roles-mapper",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "multivalued": "true",
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "NIS/2018/00101",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Adebayo",
+      "lastName": "Ogunleye",
+      "email": "a.ogunleye@immigration.gov.ng",
+      "attributes": {
+        "service_number": ["NIS/2018/00101"],
+        "directorate": ["ICT & Cybersecurity"],
+        "formation": ["Service Headquarters, Abuja"],
+        "rank": ["Deputy Comptroller of Immigration (DCI)"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "NisAdmin@2026!Secure",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["super_admin", "standard_officer"],
+      "groups": ["/HQ-ICT-Directorate"]
+    },
+    {
+      "username": "NIS/2019/00205",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Amina",
+      "lastName": "Ibrahim",
+      "email": "a.ibrahim@immigration.gov.ng",
+      "attributes": {
+        "service_number": ["NIS/2019/00205"],
+        "directorate": ["ICT & Cybersecurity"],
+        "formation": ["Service Headquarters, Abuja"],
+        "rank": ["Assistant Comptroller of Immigration (ACI)"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "NisSysAdmin@2026!Sec",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["system_admin", "application_admin", "standard_officer"],
+      "groups": ["/HQ-ICT-Directorate"]
+    },
+    {
+      "username": "NIS/2020/00412",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Chukwuemeka",
+      "lastName": "Nwosu",
+      "email": "c.nwosu@immigration.gov.ng",
+      "attributes": {
+        "service_number": ["NIS/2020/00412"],
+        "directorate": ["Passport & Other Travel Documents"],
+        "formation": ["Lagos State Command, Ikoyi"],
+        "rank": ["Chief Superintendent of Immigration (CSI)"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "NisOfficer@2026!Pass",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["standard_officer"],
+      "groups": ["/Passport-Directorate"]
+    },
+    {
+      "username": "NIS/2021/00899",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Fatima",
+      "lastName": "Bello",
+      "email": "f.bello@immigration.gov.ng",
+      "attributes": {
+        "service_number": ["NIS/2021/00899"],
+        "directorate": ["Internal Audit & Compliance"],
+        "formation": ["Service Headquarters, Abuja"],
+        "rank": ["Superintendent of Immigration (SI)"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "NisAuditor@2026!View",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["read_only_auditor", "standard_officer"],
+      "groups": ["/Internal-Audit-Compliance"]
+    }
+  ]
+}

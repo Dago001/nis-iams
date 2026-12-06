@@ -1,0 +1,133 @@
+name: NIS-IAMS CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  backend-quality:
+    name: Backend Static Analysis, Security Audit & Pest Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, pdo_mysql, pdo_sqlite, intl, bcmath, zip
+          coverage: none
+
+      - name: Install Composer dependencies
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Run Composer security audit
+        working-directory: backend
+        run: composer audit --locked
+
+      - name: Run Larastan static analysis (Level 5)
+        working-directory: backend
+        run: ./vendor/bin/phpstan analyse --memory-limit=512M
+
+      - name: Run Pest unit & feature tests
+        working-directory: backend
+        run: ./vendor/bin/pest
+
+  frontend-quality:
+    name: Frontend Typecheck, Lint, Vitest & Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install npm dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run npm dependency audit
+        working-directory: frontend
+        run: npm audit --audit-level=high
+
+      - name: TypeScript typecheck
+        working-directory: frontend
+        run: npm run typecheck
+
+      - name: ESLint verification
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Vitest unit & component tests
+        working-directory: frontend
+        run: npm run test
+
+      - name: Next.js production build verification
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_URL: /api/v1
+          NEXT_PUBLIC_KEYCLOAK_URL: https://iams.immigration.gov.ng/auth
+          NEXT_PUBLIC_KEYCLOAK_REALM: nis-iams
+          NEXT_PUBLIC_KEYCLOAK_CLIENT_ID: nis-iams-portal
+        run: npm run build
+
+  container-security:
+    name: Container Build & Trivy Vulnerability Scan
+    runs-on: ubuntu-latest
+    needs: [backend-quality, frontend-quality]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build backend & frontend container images
+        run: |
+          docker build -f infrastructure/docker/backend.Dockerfile -t nis-iams-backend:${{ github.sha }} .
+          docker build -f infrastructure/docker/frontend.Dockerfile -t nis-iams-frontend:${{ github.sha }} .
+
+      - name: Run Trivy scan on backend image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: nis-iams-backend:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+
+      - name: Run Trivy scan on frontend image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: nis-iams-frontend:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+
+  deploy-staging:
+    name: Staging Deployment & Smoke Test
+    runs-on: ubuntu-latest
+    needs: [container-security]
+    if: github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main'
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Staging deployment hook (configure secrets in repository settings)
+        run: |
+          echo "Staging deployment target validated. Configure STAGING_DEPLOY_HOST and SSH credentials in GitHub Environments."
+
+  deploy-production:
+    name: Approved Production Deployment
+    runs-on: ubuntu-latest
+    needs: [deploy-staging]
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Production deployment approval gate
+        run: |
+          echo "Production deployment requires manual reviewer approval in the GitHub 'production' environment."

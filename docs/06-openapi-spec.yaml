@@ -1,0 +1,242 @@
+openapi: 3.1.0
+info:
+  title: NIS-IAMS Enterprise REST API
+  version: 1.0.0
+  description: |
+    Official REST API specification for the Nigeria Immigration Service Integrated
+    Administrative Management System (NIS-IAMS). All endpoints are routed through
+    Apache APISIX with rate limiting, CORS enforcement, request correlation IDs,
+    and OWASP ASVS L2/L3 security headers.
+  contact:
+    name: NIS ICT & Cybersecurity Directorate
+    email: ict-servicedesk@immigration.gov.ng
+servers:
+  - url: http://localhost:9080/api/v1
+    description: Local / Integration APISIX API Gateway
+  - url: https://iams.immigration.gov.ng/api/v1
+    description: Production Institutional API Gateway
+
+components:
+  securitySchemes:
+    NisSessionCookie:
+      type: apiKey
+      in: cookie
+      name: nis_iams_session
+      description: HttpOnly, SameSite=Lax (Secure in TLS) opaque session cookie backed by SHA-256 hashed user_sessions.
+    BearerSession:
+      type: http
+      scheme: bearer
+      description: Optional Bearer presentation of active NIS-IAMS session token for programmatic clients.
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            fields: { type: object, additionalProperties: { type: array, items: { type: string } } }
+
+paths:
+  /health:
+    get:
+      summary: Backend liveness and database health probe
+      tags: [Operations]
+      responses:
+        "200": { description: Service and MySQL 8.4 database are operational }
+        "503": { description: Database unavailable }
+  /metrics:
+    get:
+      summary: Prometheus exposition metrics for NIS-IAMS fleet and officer posture
+      tags: [Operations]
+      responses:
+        "200": { description: text/plain Prometheus metrics }
+  /auth/oidc/config:
+    get:
+      summary: Retrieve public Keycloak OIDC PKCE configuration
+      tags: [Authentication]
+      responses:
+        "200": { description: OIDC realm endpoints and client ID }
+  /auth/login:
+    post:
+      summary: Authenticate officer with NIS Service Number and password via Keycloak
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [service_number, password]
+              properties:
+                service_number: { type: string, example: "NIS/2020/00412" }
+                password: { type: string, format: password }
+      responses:
+        "200": { description: Authenticated session cookie set or TOTP MFA challenge issued }
+        "401": { description: Invalid credentials (non-enumerating) }
+        "403": { description: Suspended or inactive officer account }
+        "429": { description: Brute-force lockout active }
+  /auth/oidc/callback:
+    post:
+      summary: Complete OIDC Authorization Code + PKCE (S256) exchange with Keycloak
+      tags: [Authentication]
+      responses:
+        "200": { description: Verified RS256 JWT claims synced and HttpOnly session issued }
+        "401": { description: Invalid authorization code, signature, issuer, or nonce }
+  /auth/mfa/verify:
+    post:
+      summary: Verify 6-digit TOTP authenticator code to complete login
+      tags: [Authentication]
+      responses:
+        "200": { description: MFA verified and session issued }
+        "422": { description: Invalid or expired TOTP code }
+  /auth/mfa/enroll:
+    post:
+      summary: Generate Base32 TOTP secret and otpauth URI for authenticated officer
+      tags: [Authentication]
+      security: [{ NisSessionCookie: [] }]
+      responses:
+        "200": { description: Provisioning URI and Base32 secret }
+  /auth/mfa/confirm:
+    post:
+      summary: Confirm TOTP enrollment with live 6-digit code
+      tags: [Authentication]
+      security: [{ NisSessionCookie: [] }]
+      responses:
+        "200": { description: MFA activated on officer profile }
+  /auth/me:
+    get:
+      summary: Retrieve current authenticated officer profile, roles, permissions, and session state
+      tags: [Authentication]
+      security: [{ NisSessionCookie: [] }]
+      responses:
+        "200": { description: Officer identity and session metadata }
+        "401": { description: Unauthenticated or revoked/expired session }
+  /auth/logout:
+    post:
+      summary: Revoke active session server-side and clear HttpOnly cookie
+      tags: [Authentication]
+      security: [{ NisSessionCookie: [] }]
+      responses:
+        "200": { description: Session revoked }
+  /dashboard:
+    get:
+      summary: Retrieve officer overview dashboard scoped strictly to authorised applications
+      tags: [Officer Portal]
+      security: [{ NisSessionCookie: [] }]
+      responses:
+        "200": { description: Dashboard summary, announcements, favourites, recent, and authorised apps }
+  /applications:
+    get:
+      summary: Search and filter officer-authorised applications
+      tags: [Officer Portal]
+      security: [{ NisSessionCookie: [] }]
+      parameters:
+        - { name: search, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string } }
+        - { name: integration_method, in: query, schema: { type: string } }
+      responses:
+        "200": { description: Authorised application list }
+  /applications/{id}:
+    get:
+      summary: Retrieve detailed metadata and recent health checks for an authorised application
+      tags: [Officer Portal]
+      security: [{ NisSessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Application detail record }
+        "403": { description: Officer not authorised to access application }
+  /applications/{id}/launch:
+    post:
+      summary: Authorise, audit, and record launch of an assigned NIS application
+      tags: [Officer Portal]
+      security: [{ NisSessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Launch URL and honest SSO status notice }
+        "403": { description: Access denied and logged to audit trail }
+  /notifications:
+    get:
+      summary: List permission-filtered notifications for the authenticated officer
+      tags: [Officer Portal]
+      security: [{ NisSessionCookie: [] }]
+      responses:
+        "200": { description: Notification list }
+  /admin/users:
+    get:
+      summary: List/search officers (requires users.view)
+      tags: [Administration]
+      security: [{ NisSessionCookie: [] }]
+      responses:
+        "200": { description: Paginated officer directory }
+        "403": { description: Missing users.view permission }
+    post:
+      summary: Provision new officer account by NIS Service Number (requires users.manage)
+      tags: [Administration]
+      security: [{ NisSessionCookie: [] }]
+      responses:
+        "201": { description: Officer created }
+        "403": { description: Missing permission or privilege escalation blocked }
+  /admin/applications:
+    get:
+      summary: List all registered applications (requires applications.view)
+      tags: [Administration]
+      security: [{ NisSessionCookie: [] }]
+      responses:
+        "200": { description: Paginated application registry }
+    post:
+      summary: Register a new NIS application without code changes (requires applications.manage)
+      tags: [Administration]
+      security: [{ NisSessionCookie: [] }]
+      responses:
+        "201": { description: Application created in integration_pending status }
+  /admin/integrations:
+    get:
+      summary: List configured integration adapters with sanitized non-secret configs (requires integrations.view)
+      tags: [Integrations]
+      security: [{ NisSessionCookie: [] }]
+      responses:
+        "200": { description: Integration configurations }
+  /admin/integrations/{id}/test:
+    post:
+      summary: Run live SSRF-guarded connection and health test against target application (requires integrations.manage)
+      tags: [Integrations]
+      security: [{ NisSessionCookie: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Connection validation result and correlation ID }
+  /admin/monitoring:
+    get:
+      summary: Live infrastructure (MySQL, Redis, Keycloak, APISIX, Queue) and application fleet telemetry (requires monitoring.view)
+      tags: [Monitoring]
+      security: [{ NisSessionCookie: [] }]
+      responses:
+        "200": { description: System monitoring snapshot }
+  /admin/monitoring/health-sweep:
+    post:
+      summary: Execute live health checks across all active registered applications (requires monitoring.manage)
+      tags: [Monitoring]
+      security: [{ NisSessionCookie: [] }]
+      responses:
+        "200": { description: Fleet health check results }
+  /admin/audit-logs:
+    get:
+      summary: Search immutable SHA-256 hash-chained audit logs (requires audit.view)
+      tags: [Audit]
+      security: [{ NisSessionCookie: [] }]
+      responses:
+        "200": { description: Paginated audit log records }
+  /admin/audit-logs/verify-integrity:
+    get:
+      summary: Verify cryptographic continuity of the SHA-256 audit hash chain (requires audit.view)
+      tags: [Audit]
+      security: [{ NisSessionCookie: [] }]
+      responses:
+        "200": { description: Chain integrity verification result }

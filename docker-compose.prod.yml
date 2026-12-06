@@ -1,0 +1,77 @@
+name: nis-iams-prod
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: nis-iams-nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infrastructure/nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      - frontend
+      - apisix
+      - keycloak
+    networks:
+      - nis-iams-net
+
+  backend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+    container_name: nis-iams-backend
+    restart: always
+    env_file:
+      - ./backend/.env.production
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - nis-iams-net
+
+  queue-worker:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+    container_name: nis-iams-queue-worker
+    restart: always
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    env_file:
+      - ./backend/.env.production
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - nis-iams-net
+
+  frontend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/frontend.Dockerfile
+    container_name: nis-iams-frontend
+    restart: always
+    env_file:
+      - ./frontend/.env.production
+    depends_on:
+      - apisix
+    networks:
+      - nis-iams-net
+
+  keycloak:
+    command:
+      - start
+      - --optimized
+      - --health-enabled=true
+      - --metrics-enabled=true
+    environment:
+      KC_HOSTNAME: ${KC_HOSTNAME:-iams.immigration.gov.ng}
+      KC_HOSTNAME_STRICT: "true"
+      KC_HTTP_ENABLED: "false"
+      KC_PROXY_HEADERS: xforwarded

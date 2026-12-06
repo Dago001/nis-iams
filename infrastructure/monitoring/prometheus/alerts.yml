@@ -1,0 +1,29 @@
+groups:
+  - name: nis-iams-availability
+    rules:
+      - alert: NisIamsBackendDown
+        expr: up{job="nis-iams-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "NIS-IAMS Backend API is unreachable"
+          description: "The NIS-IAMS Laravel API backend has failed health scraping for more than 1 minute."
+
+      - alert: NisIamsGatewayDown
+        expr: up{job="apisix"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Apache APISIX API Gateway is unreachable"
+          description: "The NIS-IAMS API Gateway is not responding to Prometheus scrapes."
+
+      - alert: HighApiErrorRate
+        expr: rate(apisix_http_status{code=~"5.."}[5m]) > 0.05
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated 5xx API error rate on NIS-IAMS"
+          description: "More than 5% of requests routed through APISIX returned 5xx responses over the last 5 minutes."
