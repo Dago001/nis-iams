@@ -11,7 +11,7 @@ services:
       MYSQL_USER: ${MYSQL_USER:-nis_iams_app}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-NisApp@2026!Dev}
     ports:
-      - "3306:3306"
+      - "${MYSQL_HOST_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     command:
@@ -65,8 +65,8 @@ services:
       KC_HOSTNAME_STRICT: "false"
       KC_PROXY_HEADERS: xforwarded
     ports:
-      - "8080:8080"
-      - "9000:9000"
+      - "${KEYCLOAK_HOST_PORT:-8080}:8080"
+      - "${KEYCLOAK_MGMT_PORT:-9000}:9000"
     volumes:
       - ./infrastructure/keycloak/nis-iams-realm.json:/opt/keycloak/data/import/nis-iams-realm.json:ro
     depends_on:
@@ -87,7 +87,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-NisRedis@2026!Dev}", "--appendonly", "yes"]
     ports:
-      - "6379:6379"
+      - "${REDIS_HOST_PORT:-6379}:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -106,8 +106,8 @@ services:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-nis_mq}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-NisMq@2026!Dev}
     ports:
-      - "5672:5672"
-      - "15672:15672"
+      - "${RABBITMQ_HOST_PORT:-5672}:5672"
+      - "${RABBITMQ_UI_PORT:-15672}:15672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     healthcheck:
@@ -125,9 +125,9 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "9080:9080"
-      - "9091:9091"
-      - "9092:9092"
+      - "${APISIX_HOST_PORT:-9080}:9080"
+      - "${APISIX_METRICS_PORT:-9091}:9091"
+      - "${APISIX_CTRL_PORT:-9092}:9092"
     volumes:
       - ./infrastructure/apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
       - ./infrastructure/apisix/apisix.yaml:/usr/local/apisix/conf/apisix.yaml:ro
