@@ -6,22 +6,11 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  AlertCircle,
-  Eye,
-  EyeOff,
-  HelpCircle,
-  KeyRound,
-  Lock,
-  Phone,
-  ShieldCheck,
-  Mail,
-} from "lucide-react";
+import { AlertCircle, Eye, EyeOff, Lock } from "lucide-react";
 import { NisEmblem } from "@/components/brand/NisEmblem";
 import { useAuth } from "@/components/providers/AppProviders";
 import { Button, Input, Label } from "@/components/ui/primitives";
 import { ApiError, apiRequest } from "@/lib/api";
-import { generatePkcePair, generateRandomToken } from "@/lib/pkce";
 import {
   loginSchema,
   mfaVerifySchema,
@@ -60,7 +49,6 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = React.useState(false);
   const [authError, setAuthError] = React.useState<string | null>(null);
   const [mfaChallengeToken, setMfaChallengeToken] = React.useState<string | null>(null);
-  const [isOidcRedirecting, setIsOidcRedirecting] = React.useState(false);
 
   React.useEffect(() => {
     if (user) {
@@ -150,44 +138,6 @@ export default function LoginPage() {
     }
   };
 
-  const startKeycloakOidcPkce = async () => {
-    setAuthError(null);
-    setIsOidcRedirecting(true);
-    try {
-      const cfgRes = await apiRequest<{
-        data: {
-          authorization_endpoint: string;
-          client_id: string;
-        };
-      }>("/auth/oidc/config");
-
-      const { verifier, challenge } = await generatePkcePair();
-      const state = generateRandomToken(24);
-      const nonce = generateRandomToken(24);
-      const redirectUri = `${window.location.origin}/auth/callback`;
-
-      sessionStorage.setItem(
-        "nis_oidc_pkce",
-        JSON.stringify({ verifier, state, nonce, redirectUri })
-      );
-
-      const url = new URL(cfgRes.data.authorization_endpoint);
-      url.searchParams.set("client_id", cfgRes.data.client_id);
-      url.searchParams.set("response_type", "code");
-      url.searchParams.set("scope", "openid profile email");
-      url.searchParams.set("redirect_uri", redirectUri);
-      url.searchParams.set("state", state);
-      url.searchParams.set("nonce", nonce);
-      url.searchParams.set("code_challenge", challenge);
-      url.searchParams.set("code_challenge_method", "S256");
-
-      window.location.assign(url.toString());
-    } catch {
-      setIsOidcRedirecting(false);
-      setAuthError("Unable to initiate Keycloak OIDC Single Sign-On redirect.");
-    }
-  };
-
   return (
     <div className="flex min-h-screen flex-col bg-[#F7F9F7] lg:flex-row">
       {/* Left Institutional Visual Panel */}
@@ -231,39 +181,13 @@ export default function LoginPage() {
         </div>
 
         <div className="relative z-10 max-w-xl">
-          <p className="inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-white/10 px-3.5 py-1 text-xs font-medium text-emerald-100">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            Central Identity &amp; Enterprise Access Platform
-          </p>
-          <h1 className="mt-5 text-4xl font-bold leading-tight tracking-tight text-white">
+          <h1 className="text-4xl font-bold leading-tight tracking-tight text-white">
             Integrated Administrative Management System
           </h1>
           <p className="mt-4 text-base leading-relaxed text-emerald-50/90">
             Unified, role-governed access to authorised Nigeria Immigration Service operational,
-            administrative and intelligence applications — secured by Keycloak Single Sign-On,
-            Multi-Factor Authentication and continuous audit governance.
+            administrative and intelligence applications.
           </p>
-
-          <div className="mt-8 grid grid-cols-3 gap-4 border-t border-white/15 pt-6">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-emerald-200/80">
-                Identity Standard
-              </p>
-              <p className="mt-1 text-sm font-semibold text-white">OIDC + PKCE / MFA</p>
-            </div>
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-emerald-200/80">
-                Access Control
-              </p>
-              <p className="mt-1 text-sm font-semibold text-white">RBAC &amp; ABAC</p>
-            </div>
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-emerald-200/80">
-                Compliance
-              </p>
-              <p className="mt-1 text-sm font-semibold text-white">OWASP ASVS L2 / NDPA</p>
-            </div>
-          </div>
         </div>
 
         <div className="relative z-10 flex items-center justify-between text-xs text-emerald-100/75">
@@ -322,93 +246,67 @@ export default function LoginPage() {
             )}
 
             {!mfaChallengeToken ? (
-              <>
-                <form
-                  onSubmit={loginForm.handleSubmit(onLoginSubmit)}
-                  className="space-y-4"
-                  noValidate
-                >
-                  <div>
-                    <Label htmlFor="service_number">NIS Service Number</Label>
+              <form
+                onSubmit={loginForm.handleSubmit(onLoginSubmit)}
+                className="space-y-4"
+                noValidate
+              >
+                <div>
+                  <Label htmlFor="service_number">NIS Service Number</Label>
+                  <Input
+                    id="service_number"
+                    type="text"
+                    autoComplete="off"
+                    placeholder="e.g. NIS/2020/00412"
+                    aria-invalid={Boolean(loginForm.formState.errors.service_number)}
+                    className="mt-1.5 font-mono uppercase"
+                    {...loginForm.register("service_number")}
+                  />
+                  {loginForm.formState.errors.service_number && (
+                    <p className="mt-1 text-xs text-red-700">
+                      {loginForm.formState.errors.service_number.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <Label htmlFor="password">Password</Label>
+                  <div className="relative mt-1.5">
                     <Input
-                      id="service_number"
-                      type="text"
-                      autoComplete="username"
-                      placeholder="e.g. NIS/2020/00412"
-                      aria-invalid={Boolean(loginForm.formState.errors.service_number)}
-                      className="mt-1.5 font-mono uppercase"
-                      {...loginForm.register("service_number")}
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="current-password"
+                      placeholder="Enter your password"
+                      aria-invalid={Boolean(loginForm.formState.errors.password)}
+                      className="pr-11"
+                      {...loginForm.register("password")}
                     />
-                    {loginForm.formState.errors.service_number && (
-                      <p className="mt-1 text-xs text-red-700">
-                        {loginForm.formState.errors.service_number.message}
-                      </p>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-[#53665A] hover:bg-[#EFF4F0] hover:text-[#123B27] cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
                   </div>
-
-                  <div>
-                    <Label htmlFor="password">Password</Label>
-                    <div className="relative mt-1.5">
-                      <Input
-                        id="password"
-                        type={showPassword ? "text" : "password"}
-                        autoComplete="current-password"
-                        placeholder="Enter your password"
-                        aria-invalid={Boolean(loginForm.formState.errors.password)}
-                        className="pr-11"
-                        {...loginForm.register("password")}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        aria-label={showPassword ? "Hide password" : "Show password"}
-                        className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-[#53665A] hover:bg-[#EFF4F0] hover:text-[#123B27] cursor-pointer"
-                      >
-                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </button>
-                    </div>
-                    {loginForm.formState.errors.password && (
-                      <p className="mt-1 text-xs text-red-700">
-                        {loginForm.formState.errors.password.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="lg"
-                    className="w-full"
-                    disabled={loginForm.formState.isSubmitting}
-                  >
-                    {loginForm.formState.isSubmitting ? "Authenticating via Keycloak..." : "Sign In"}
-                  </Button>
-                </form>
-
-                <div className="my-5 flex items-center gap-3">
-                  <div className="h-px flex-1 bg-[#E5ECE6]" />
-                  <span className="text-xs font-medium uppercase tracking-wider text-[#687A70]">
-                    Or Central Identity Redirect
-                  </span>
-                  <div className="h-px flex-1 bg-[#E5ECE6]" />
+                  {loginForm.formState.errors.password && (
+                    <p className="mt-1 text-xs text-red-700">
+                      {loginForm.formState.errors.password.message}
+                    </p>
+                  )}
                 </div>
 
                 <Button
-                  type="button"
-                  variant="outline"
+                  type="submit"
+                  variant="primary"
                   size="lg"
-                  className="w-full border-[#B9CCBC] text-[#123B27]"
-                  onClick={startKeycloakOidcPkce}
-                  disabled={isOidcRedirecting}
+                  className="w-full"
+                  disabled={loginForm.formState.isSubmitting}
                 >
-                  <KeyRound className="h-4 w-4 text-[#207027]" aria-hidden="true" />
-                  <span>
-                    {isOidcRedirecting
-                      ? "Redirecting to Keycloak..."
-                      : "Sign in with Keycloak SSO (OIDC PKCE)"}
-                  </span>
+                  {loginForm.formState.isSubmitting ? "Signing In..." : "Sign In"}
                 </Button>
-              </>
+              </form>
             ) : (
               <form onSubmit={mfaForm.handleSubmit(onMfaSubmit)} className="space-y-4" noValidate>
                 <div>
@@ -453,28 +351,6 @@ export default function LoginPage() {
                 </Button>
               </form>
             )}
-
-            {/* Support Information Block */}
-            <div className="mt-6 rounded-xl border border-[#E6EEE8] bg-[#F7F9F7] p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#123B27]">
-                <HelpCircle className="h-4 w-4 text-[#207027]" aria-hidden="true" />
-                <span>ICT Service Desk &amp; Account Assistance</span>
-              </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#4A5D52]">
-                Service Numbers are issued by Personnel Administration. Telephone numbers cannot be
-                used to sign in.
-              </p>
-              <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#123B27]">
-                <span className="inline-flex items-center gap-1.5">
-                  <Mail className="h-3.5 w-3.5 text-[#207027]" aria-hidden="true" />
-                  ict-servicedesk@immigration.gov.ng
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Phone className="h-3.5 w-3.5 text-[#207027]" aria-hidden="true" />
-                  +234 (0) 9 870 0100
-                </span>
-              </div>
-            </div>
           </div>
         </div>
 

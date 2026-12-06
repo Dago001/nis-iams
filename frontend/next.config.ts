@@ -5,6 +5,7 @@ const apiGatewayTarget = process.env.API_GATEWAY_INTERNAL_URL || "http://127.0.0
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {
