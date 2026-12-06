@@ -176,11 +176,17 @@ class PortalApplicationController extends Controller
             request: $request,
         );
 
+        $launchUrl = $application->application_url;
+        if ($application->sso_enabled && $application->integration_method === 'oidc' && $user->service_number !== '') {
+            $separator = str_contains($launchUrl, '?') ? '&' : '?';
+            $launchUrl .= $separator.'login_hint='.rawurlencode($user->service_number);
+        }
+
         return response()->json([
             'data' => [
                 'application_id' => $application->id,
                 'acronym' => $application->acronym,
-                'launch_url' => $application->application_url,
+                'launch_url' => $launchUrl,
                 'integration_method' => $application->integration_method,
                 'auth_protocol' => $application->auth_protocol,
                 'sso_enabled' => $application->sso_enabled,

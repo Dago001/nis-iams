@@ -3,6 +3,7 @@
   "realm": "nis-iams",
   "displayName": "Nigeria Immigration Service — NIS-IAMS",
   "displayNameHtml": "<strong>Nigeria Immigration Service</strong> — NIS-IAMS Central Identity",
+  "loginTheme": "nis-iams",
   "enabled": true,
   "sslRequired": "external",
   "registrationAllowed": false,

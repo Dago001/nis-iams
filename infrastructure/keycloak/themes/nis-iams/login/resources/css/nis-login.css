@@ -1,0 +1,506 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html.nis-html,
+body.nis-body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: #f7f9f7;
+  color: #10241a;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.nis-hidden {
+  display: none !important;
+}
+
+.nis-shell {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+/* Left Institutional Hero Panel */
+.nis-hero {
+  display: none;
+  position: relative;
+  overflow: hidden;
+  background-color: #0b2618;
+  color: #ffffff;
+}
+
+.nis-hero-slides {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.nis-hero-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.9s ease, transform 5.5s ease;
+}
+
+.nis-hero-slide.is-active {
+  opacity: 0.44;
+  transform: scale(1);
+}
+
+.nis-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    145deg,
+    rgba(9, 36, 22, 0.92) 0%,
+    rgba(18, 59, 39, 0.8) 50%,
+    rgba(11, 38, 24, 0.93) 100%
+  );
+}
+
+.nis-hero-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100vh;
+  padding: 48px 56px;
+}
+
+.nis-hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nis-emblem-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 6px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.nis-emblem-pill img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nis-hero-republic {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #a8dfb3;
+}
+
+.nis-hero-agency {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+
+.nis-hero-copy {
+  max-width: 520px;
+  margin: auto 0;
+}
+
+.nis-hero-copy h2 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.14;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.nis-hero-copy p {
+  margin: 18px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: rgba(235, 246, 238, 0.9);
+}
+
+.nis-hero-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 12px;
+  color: rgba(214, 236, 220, 0.85);
+}
+
+.nis-slide-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nis-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.38);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.nis-dot.is-active {
+  width: 24px;
+  background: #ffffff;
+}
+
+/* Right Auth Panel */
+.nis-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 20px;
+}
+
+.nis-mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nis-mobile-brand img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.nis-mobile-agency {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #207027;
+}
+
+.nis-mobile-title {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #123b27;
+}
+
+.nis-card-wrap {
+  width: 100%;
+  max-width: 448px;
+  margin: auto;
+  padding: 32px 0;
+}
+
+.nis-card {
+  background: #ffffff;
+  border: 1px solid #dce4dd;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 6px 24px rgba(18, 59, 39, 0.06);
+}
+
+.nis-card-header {
+  margin-bottom: 24px;
+}
+
+.nis-card-emblem-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.nis-card-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.nis-card-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #207027;
+}
+
+.nis-card-kicker svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.nis-card-subagency {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #53665a;
+}
+
+.nis-card-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #123b27;
+}
+
+.nis-card-subtitle {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #4a5d52;
+}
+
+/* Alerts */
+.nis-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.nis-alert svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.nis-alert-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.nis-alert-warning {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+.nis-alert-info,
+.nis-alert-success {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+/* Form Controls */
+.nis-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.nis-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nis-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #123b27;
+}
+
+.nis-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #cbd7ce;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #10241a;
+  font-size: 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.nis-input:focus {
+  outline: none;
+  border-color: #207027;
+  box-shadow: 0 0 0 3px rgba(32, 112, 39, 0.15);
+}
+
+.nis-input[aria-invalid="true"] {
+  border-color: #dc2626;
+}
+
+.nis-input-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.14em;
+}
+
+.nis-password-wrap {
+  position: relative;
+}
+
+.nis-input-password {
+  padding-right: 44px;
+}
+
+.nis-eye-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #53665a;
+  cursor: pointer;
+}
+
+.nis-eye-btn:hover {
+  background: #eff4f0;
+  color: #123b27;
+}
+
+.nis-eye-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.nis-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nis-reset-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: #207027;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nis-reset-link:hover {
+  text-decoration: underline;
+}
+
+.nis-field-error {
+  font-size: 12px;
+  color: #b91c1c;
+}
+
+/* Buttons */
+.nis-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.nis-btn-primary {
+  background-color: #207027;
+  color: #ffffff;
+}
+
+.nis-btn-primary:hover {
+  background-color: #18581e;
+}
+
+.nis-btn-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.nis-btn-secondary {
+  background-color: #ffffff;
+  border-color: #cbd7ce;
+  color: #123b27;
+}
+
+.nis-btn-block {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.nis-info-box {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #e6eee7;
+  font-size: 13px;
+  color: #4a5d52;
+}
+
+.nis-footer {
+  border-top: 1px solid #e2eae3;
+  padding-top: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: #53665a;
+}
+
+@media (min-width: 640px) {
+  .nis-main {
+    padding: 32px 40px;
+  }
+
+  .nis-card {
+    padding: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .nis-shell {
+    flex-direction: row;
+  }
+
+  .nis-hero {
+    display: block;
+    width: 54%;
+    flex-shrink: 0;
+  }
+
+  .nis-mobile-brand {
+    display: none;
+  }
+
+  .nis-main {
+    padding: 32px 56px;
+  }
+}

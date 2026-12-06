@@ -86,6 +86,11 @@ const server = http.createServer(async (req, res) => {
     authUrl.searchParams.set('code_challenge', challenge);
     authUrl.searchParams.set('code_challenge_method', 'S256');
 
+    const loginHint = (url.searchParams.get('login_hint') || '').replace(/\D/g, '').slice(0, 5);
+    if (loginHint.length === 5) {
+      authUrl.searchParams.set('login_hint', loginHint);
+    }
+
     res.writeHead(302, { Location: authUrl.toString() });
     res.end();
     return;
@@ -154,7 +159,7 @@ const server = http.createServer(async (req, res) => {
     if (cookies.piap_sim_sid) sessions.delete(cookies.piap_sim_sid);
     res.writeHead(302, {
       'Set-Cookie': 'piap_sim_sid=; HttpOnly; Max-Age=0; Path=/',
-      Location: '/',
+      Location: '/?signed_out=1',
     });
     res.end();
     return;
@@ -162,6 +167,15 @@ const server = http.createServer(async (req, res) => {
 
   const cookies = parseCookies(req);
   const session = cookies.piap_sim_sid ? sessions.get(cookies.piap_sim_sid) : null;
+
+  // Seamless 1-click SSO launch: skip interstitial landing page and jump straight into Keycloak OIDC PKCE
+  if (!session && url.searchParams.get('signed_out') !== '1') {
+    const loginHint = (url.searchParams.get('login_hint') || '').replace(/\D/g, '').slice(0, 5);
+    const loginTarget = loginHint.length === 5 ? `/login?login_hint=${encodeURIComponent(loginHint)}` : '/login';
+    res.writeHead(302, { Location: loginTarget });
+    res.end();
+    return;
+  }
 
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
   if (session) {
@@ -171,7 +185,7 @@ const server = http.createServer(async (req, res) => {
       <h1>Passport Issuance &amp; Adjudication Portal (Simulator)</h1>
       <p>Successfully federated via Keycloak OpenID Connect Authorization Code Flow + PKCE.</p>
       <dl>
-        <dt>Service Number</dt><dd>${escapeHtml(u.service_number || u.preferred_username || 'N/A')}</dd>
+        <dt>Service No</dt><dd>${escapeHtml(u.service_number || u.preferred_username || 'N/A')}</dd>
         <dt>Officer Name</dt><dd>${escapeHtml(u.name || `${u.given_name || ''} ${u.family_name || ''}`)}</dd>
         <dt>Email</dt><dd>${escapeHtml(u.email || 'N/A')}</dd>
         <dt>Roles</dt><dd>${escapeHtml(Array.isArray(u.roles) ? u.roles.join(', ') : 'standard_officer')}</dd>
@@ -184,8 +198,8 @@ const server = http.createServer(async (req, res) => {
     res.end(renderHtml(`
       <span class="badge">OIDC Client: ${escapeHtml(CLIENT_ID)}</span>
       <h1>Passport Issuance &amp; Adjudication Portal (Simulator)</h1>
-      <p>This test application demonstrates genuine Keycloak OIDC Single Sign-On federation with NIS-IAMS. Click below to initiate Authorization Code + PKCE SSO.</p>
-      <a class="btn" href="/login">Sign in via NIS-IAMS Central SSO (Keycloak)</a>
+      <p>You have signed out of this simulator session. Click below to sign back in via NIS-IAMS Central SSO.</p>
+      <a class="btn" href="/login">Sign in via NIS-IAMS Central SSO</a>
       <a class="btn btn-secondary" href="http://localhost:3000/dashboard">Back to NIS-IAMS</a>
     `));
   }
